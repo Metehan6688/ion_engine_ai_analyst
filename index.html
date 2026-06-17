@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="tr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<style>
+  :root {
+    /* Renk Paleti - Temiz ve Basit */
+    --bg-page: #f9fafb;
+    --bg-card: #ffffff;
+    --text-main: #111827;
+    --text-muted: #4b5563;
+    --border-color: #d1d5db;
+    --border-focus: #2563eb;
+    --btn-bg: #111827;
+    --btn-hover: #374151;
+    --btn-text: #ffffff;
+    --radius: 6px;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background-color: var(--bg-page);
+    color: var(--text-main);
+    font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    line-height: 1.5;
+    padding: 20px;
+  }
+
+  .container {
+    max-width: 680px;
+    margin: 0 auto;
+    padding: 2rem 0;
+  }
+
+  .header {
+    margin-bottom: 2rem;
+    padding-bottom: 1rem;
+    border-bottom: 1px solid var(--border-color);
+  }
+
+  .title { 
+    font-size: 24px; 
+    font-weight: 600; 
+    margin-bottom: 0.5rem; 
+  }
+
+  .subtitle { 
+    font-size: 15px; 
+    color: var(--text-muted); 
+  }
+
+  .card { 
+    background: var(--bg-card); 
+    border: 1px solid var(--border-color); 
+    border-radius: var(--radius); 
+    padding: 1.5rem; 
+    margin-bottom: 1.5rem; 
+    box-shadow: 0 1px 2px rgba(0,0,0,0.03);
+  }
+
+  .card-title { 
+    font-size: 16px; 
+    font-weight: 600; 
+    margin-bottom: 1.25rem; 
+    border-bottom: 1px solid #f3f4f6;
+    padding-bottom: 0.5rem;
+  }
+
+  .grid-2 { 
+    display: grid; 
+    grid-template-columns: 1fr 1fr; 
+    gap: 16px; 
+  }
+
+  .field { 
+    display: flex; 
+    flex-direction: column; 
+    gap: 6px; 
+  }
+
+  .field label { 
+    font-size: 14px; 
+    font-weight: 500;
+  }
+
+  .field input, .field select { 
+    font-size: 15px; 
+    padding: 10px 12px; 
+    border: 1px solid var(--border-color); 
+    border-radius: var(--radius); 
+    background: var(--bg-card); 
+    color: var(--text-main); 
+    width: 100%; 
+    font-family: inherit;
+    transition: border-color 0.2s, box-shadow 0.2s;
+  }
+
+  .field input:focus, .field select:focus {
+    outline: none;
+    border-color: var(--border-focus);
+    box-shadow: 0 0 0 3px rgba(37, 99, 235, 0.1);
+  }
+
+  .analyze-btn { 
+    width: 100%; 
+    padding: 14px; 
+    font-size: 16px; 
+    font-weight: 600; 
+    border: none; 
+    border-radius: var(--radius); 
+    background: var(--btn-bg); 
+    color: var(--btn-text); 
+    cursor: pointer; 
+    display: flex; 
+    align-items: center; 
+    justify-content: center; 
+    gap: 8px; 
+    transition: background-color 0.15s; 
+    margin-top: 1rem; 
+  }
+
+  .analyze-btn:hover { background: var(--btn-hover); }
+  .analyze-btn:disabled { opacity: 0.7; cursor: not-allowed; }
+
+  .result-card { 
+    background: #f0fdf4; /* Çok hafif, doğal bir "başarılı" hissi veren yeşilimsi beyaz */
+    border: 1px solid #bbf7d0; 
+    border-radius: var(--radius); 
+    padding: 1.5rem; 
+    margin-top: 1.5rem; 
+  }
+
+  .result-label { 
+    font-size: 14px; 
+    font-weight: 600; 
+    color: #166534; 
+    margin-bottom: 1rem; 
+    display: flex; 
+    align-items: center; 
+    gap: 6px; 
+  }
+
+  .result-text { 
+    font-size: 15px; 
+    color: var(--text-main); 
+    line-height: 1.6; 
+    white-space: pre-wrap; 
+  }
+
+  .history-item { 
+    border-bottom: 1px solid #f3f4f6; 
+    padding: 1rem 0; 
+  }
+  .history-item:last-child { border-bottom: none; padding-bottom: 0; }
+  
+  .history-meta { 
+    font-size: 13px; 
+    font-weight: 600;
+    color: var(--text-main); 
+    margin-bottom: 0.5rem; 
+  }
+
+  .history-snippet {
+    font-size: 14px; 
+    color: var(--text-muted); 
+    line-height: 1.5;
+  }
+
+  .spinner { 
+    width: 18px; 
+    height: 18px; 
+    border: 2px solid rgba(255,255,255,0.3); 
+    border-top-color: #fff; 
+    border-radius: 50%; 
+    animation: spin 0.8s linear infinite; 
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
+  /* Mobilde tek sütuna düşmesi için */
+  @media (max-width: 480px) {
+    .grid-2 { grid-template-columns: 1fr; }
+  }
+</style>
+</head>
+<body>
+
+<div class="container">
+  <div class="header">
+    <h2 class="title">İyon Motoru Analiz Aracı</h2>
+    <p class="subtitle">Groq API üzerinden deney verisi yorumlama.</p>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Sistem Ayarları</h3>
+    <div class="field">
+      <label for="apiKey">Groq API Anahtarı (Gizli tutulur, sadece tarayıcıda çalışır)</label>
+      <input type="password" id="apiKey" placeholder="gsk_ ile başlayan anahtarınızı girin..." />
+    </div>
+  </div>
+
+  <div class="card">
+    <h3 class="card-title">Deney Parametreleri</h3>
+    <div class="grid-2">
+      <div class="field">
+        <label for="voltaj">Voltaj Seviyesi</label>
+        <select id="voltaj">
+          <option value="">Seçim yapın...</option>
+          <option value="düşük (~70 kV)">Düşük (~70 kV)</option>
+          <option value="orta (~85 kV)">Orta (~85 kV)</option>
+          <option value="yüksek (~100 kV)">Yüksek (~100 kV)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="gaz">Gaz Türü</label>
+        <select id="gaz">
+          <option value="">Seçim yapın...</option>
+          <option value="Helyum (He)">Helyum (He)</option>
+          <option value="Neon (Ne)">Neon (Ne)</option>
+          <option value="Argon (Ar)">Argon (Ar)</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="debi">Gaz Debisi</label>
+        <select id="debi">
+          <option value="">Seçim yapın...</option>
+          <option value="kısık">Kısık</option>
+          <option value="orta">Orta</option>
+          <option value="tam açık">Tam açık</option>
+        </select>
+      </div>
+      <div class="field">
+        <label for="mesafe">Ölçüm Mesafesi (cm)</label>
+        <input type="number" id="mesafe" placeholder="Örn. 10" min="1" max="100" />
+      </div>
+    </div>
+    <div style="margin-top: 16px;">
+      <div class="field">
+        <label for="kagit">İtilen Kağıt Sayısı (Adet A4)</label>
+        <input type="number" id="kagit" placeholder="Örn. 3" min="0" max="50" />
+      </div>
+    </div>
+    <div style="margin-top: 16px;">
+      <div class="field">
+        <label for="notlar">Ek Notlar (İsteğe bağlı)</label>
+        <input type="text" id="notlar" placeholder="Örn. plazma rengi mor, kararsız göründü..." />
+      </div>
+    </div>
+  </div>
+
+  <button class="analyze-btn" id="analyzeBtn" onclick="analyze()">
+    Analizi Başlat
+  </button>
+
+  <div id="resultArea" style="display:none;">
+    <div class="result-card">
+      <div class="result-label">
+        Analiz Sonucu
+      </div>
+      <div class="result-text" id="resultText"></div>
+    </div>
+  </div>
+
+  <div id="historyArea" style="display:none;">
+    <div class="card" style="margin-top: 1.5rem;">
+      <h3 class="card-title">Önceki Deney Kayıtları</h3>
+      <div id="historyList"></div>
+    </div>
+  </div>
+</div>
+
+<script>
+let history = [];
+
+async function analyze() {
+  const apiKey = document.getElementById('apiKey').value.trim();
+  const voltaj = document.getElementById('voltaj').value;
+  const gaz = document.getElementById('gaz').value;
+  const debi = document.getElementById('debi').value;
+  const mesafe = document.getElementById('mesafe').value;
+  const kagit = document.getElementById('kagit').value;
+  const notlar = document.getElementById('notlar').value;
+
+  if (!apiKey) { alert('Lütfen Groq API anahtarınızı girin.'); return; }
+  if (!voltaj || !gaz || !debi || !mesafe || !kagit) { alert('Lütfen tüm zorunlu alanları doldurun.'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> Analiz ediliyor...';
+  document.getElementById('resultArea').style.display = 'none';
+
+  const historyContext = history.length > 0
+    ? '\n\nÖNCEKİ DENEYLER:\n' + history.map((h, i) =>
+        `Deney ${i+1}: Voltaj=${h.voltaj}, Gaz=${h.gaz}, Debi=${h.debi}, Mesafe=${h.mesafe}cm, Kağıt=${h.kagit} adet.`
+      ).join('\n')
+    : '';
+
+  const prompt = `Sen bir iyon motoru araştırma asistanısın. Aşağıdaki deney verisini analiz et ve Türkçe yorum yap.
+
+DENEY PARAMETRELERİ:
+- Voltaj: ${voltaj}
+- Gaz: ${gaz}
+- Gaz debisi: ${debi}
+- Ölçüm mesafesi: ${mesafe} cm
+- İtilen A4 kağıt sayısı: ${kagit} adet (1 A4 ≈ 5 gram, 210x297 mm)
+- Ek notlar: ${notlar || 'Yok'}
+${historyContext}
+
+Şunları yap:
+1. İtki performansını değerlendir (iyi/orta/zayıf ve fiziksel nedeni)
+2. Parametreler arasındaki ilişkiyi yorumla
+3. Gaz seçiminin iyonizasyon verimine etkisini açıkla
+4. Bir sonraki deney için somut bir öneri ver
+${history.length > 0 ? '5. Önceki deneylerle karşılaştır, trend var mı belirt.' : ''}
+
+Kısa, net, madde madde yaz.`;
+
+  try {
+    const res = await fetch('https://api.groq.com/openai/v1/chat/completions', {
+      method: 'POST',
+      headers: {
+        'Content-Type': 'application/json',
+        'Authorization': 'Bearer ' + apiKey
+      },
+      body: JSON.stringify({
+        model: 'llama-3.3-70b-versatile',
+        max_tokens: 800,
+        messages: [{ role: 'user', content: prompt }]
+      })
+    });
+
+    const data = await res.json();
+    const resultText = data.choices?.[0]?.message?.content || 'Yanıt alınamadı.';
+
+    document.getElementById('resultText').textContent = resultText;
+    document.getElementById('resultArea').style.display = 'block';
+
+    history.push({ voltaj, gaz, debi, mesafe, kagit, notlar, result: resultText });
+    renderHistory();
+
+  } catch (err) {
+    document.getElementById('resultText').textContent = 'Hata: ' + err.message;
+    document.getElementById('resultArea').style.display = 'block';
+  }
+
+  btn.disabled = false;
+  btn.innerHTML = 'Tekrar Analiz Et';
+}
+
+function renderHistory() {
+  if (history.length < 2) return;
+  const list = document.getElementById('historyList');
+  document.getElementById('historyArea').style.display = 'block';
+  list.innerHTML = history.slice(0, -1).reverse().map((h, i) => `
+    <div class="history-item">
+      <div class="history-meta">Deney ${history.length - 1 - i} — ${h.gaz} | ${h.voltaj} | ${h.kagit} kağıt</div>
+      <div class="history-snippet">${h.result.substring(0, 200)}...</div>
+    </div>
+  `).join('');
+}
+</script>
+</body>
+</html>
